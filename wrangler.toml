@@ -1,0 +1,12 @@
+name = "blackhole-password-generator"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+rules = [
+  { type = "Text", globs = ["**/*.html"], fallthrough = true }
+]
+
+# Uncomment and adjust to wire a custom domain:
+# routes = [
+#   { pattern = "blackhole.catsluvus.com/*", custom_domain = true }
+# ]

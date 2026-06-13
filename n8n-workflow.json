@@ -1,0 +1,89 @@
+{
+  "name": "Black Hole Computer - Example Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "=http://localhost:3000/clock/grs-1915",
+        "options": {}
+      },
+      "id": "clock-1",
+      "name": "Get BH Clock Tick",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "url": "=http://localhost:3000/random/sgr-a-star",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "bytes", "value": "32" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "random-1",
+      "name": "Get Cosmic Randomness",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:3000/oracle",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "question", "value": "Should I sell my PPLT calls today?" },
+            { "name": "source", "value": "sgr-a-star" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "oracle-1",
+      "name": "Consult BH Oracle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 600]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine all three readouts into one cosmic decision payload\nconst clock = $('Get BH Clock Tick').item.json;\nconst random = $('Get Cosmic Randomness').item.json;\nconst oracle = $('Consult BH Oracle').item.json;\n\nreturn [{\n  json: {\n    cosmic_decision: {\n      clock_phase: clock.phase,\n      clock_tick: clock.tick_now,\n      random_seed: random.hex.slice(0, 16),\n      oracle_says: oracle.answer,\n      oracle_confidence: oracle.confidence,\n      computed_at: new Date().toISOString()\n    }\n  }\n}];"
+      },
+      "id": "merge-1",
+      "name": "Synthesize Cosmic Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 400]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[
+        { "node": "Get BH Clock Tick", "type": "main", "index": 0 },
+        { "node": "Get Cosmic Randomness", "type": "main", "index": 0 },
+        { "node": "Consult BH Oracle", "type": "main", "index": 0 }
+      ]]
+    },
+    "Get BH Clock Tick": {
+      "main": [[{ "node": "Synthesize Cosmic Output", "type": "main", "index": 0 }]]
+    },
+    "Get Cosmic Randomness": {
+      "main": [[{ "node": "Synthesize Cosmic Output", "type": "main", "index": 0 }]]
+    },
+    "Consult BH Oracle": {
+      "main": [[{ "node": "Synthesize Cosmic Output", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
